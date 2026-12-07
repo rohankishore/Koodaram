@@ -1,10 +1,10 @@
 .card-nav-container {
   position: absolute;
-  top: 2em;
+  top: 1.25rem;
   left: 50%;
   transform: translateX(-50%);
-  width: 90%;
-  max-width: 800px;
+  width: 92%;
+  max-width: 820px;
   z-index: 99;
   box-sizing: border-box;
 }
@@ -13,14 +13,14 @@
   display: block;
   height: 60px;
   padding: 0;
-  background-color: #1a1a1a;
-  border: 0.5px solid rgba(255, 255, 255, 0.1);
-  border-radius: 0.75rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background-color: rgba(20, 22, 27, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.85rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   position: relative;
   overflow: hidden;
   will-change: height;
-  animation: shine-border 2.5s linear infinite;
 }
 
 .card-nav-top {

@@ -2,12 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, AnimatePresence } from 'motion/react';
 import { IoClose } from 'react-icons/io5';
+import { fetchAllHostels, RAW_BASE } from '../utils/hostelService';
 import './SwipeMatcher.css';
-
-const GITHUB_USER = "Koodaram-Inc";
-const REPO = "koodaram-data";
-const API_BASE = `https://api.github.com/repos/${GITHUB_USER}/${REPO}/contents/hostels`;
-const RAW_BASE = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO}/main/hostels`;
 
 const COLLEGES = [
   { name: 'CET Trivandrum', query: 'cet', emoji: '🏛️', logo: '/assets/images/colleges/cet.png' },
@@ -202,26 +198,9 @@ export default function SwipeMatcher({ onClose }) {
 
     const loadHostels = async () => {
       try {
-        const res = await fetch(API_BASE);
-        const folders = await res.json();
-
-        const hostelPromises = folders.map(folder => {
-          const jsonURL = `${RAW_BASE}/${folder.name}/data.json`;
-          return fetch(jsonURL)
-            .then(res => res.json())
-            .then(data => ({
-              ...data,
-              slug: folder.name
-            }))
-            .catch(() => null);
-        });
-
-        const results = await Promise.all(hostelPromises);
-        const validHostels = results.filter(h => h !== null);
-        
-        // Shuffle the hostels so every swiping session feels unique
+        const all = await fetchAllHostels();
+        const validHostels = all.map(h => ({ ...h, slug: h.folderName }));
         const shuffled = [...validHostels].sort(() => Math.random() - 0.5);
-        
         setHostels(shuffled);
         setLoading(false);
       } catch (e) {

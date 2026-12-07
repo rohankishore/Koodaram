@@ -1,0 +1,330 @@
+.iffk-page {
+  min-height: 80vh;
+  padding: 1.5rem 1.5rem 4rem;
+  position: relative;
+  z-index: 10;
+}
+
+.iffk-container {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.iffk-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.iffk-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #d4d4d8;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.iffk-back-link:hover {
+  background: rgba(255, 214, 0, 0.12);
+  color: #ffd600;
+}
+
+.iffk-budget-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  padding: 0.38rem 0.85rem;
+  border-radius: 9999px;
+}
+
+.iffk-hero {
+  text-align: center;
+  padding: 2.25rem 1.5rem;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(24, 24, 30, 0.88), rgba(14, 16, 20, 0.92));
+  border: 1px solid rgba(255, 214, 0, 0.2);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  margin-bottom: 1.75rem;
+}
+
+.iffk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: 9999px;
+  background: rgba(255, 214, 0, 0.12);
+  border: 1px solid rgba(255, 214, 0, 0.35);
+  color: #ffd600;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+}
+
+.iffk-hero h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.02em;
+}
+
+.iffk-hero p {
+  max-width: 660px;
+  margin: 0 auto;
+  color: #a1a1aa;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.iffk-stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+.iffk-stat-chip {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+}
+
+.iffk-toolbar {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(17, 20, 25, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 2rem;
+}
+
+.iffk-search-box {
+  position: relative;
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+}
+
+.iffk-search-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.iffk-search-box input {
+  width: 100%;
+  padding: 0.65rem 2.2rem 0.65rem 2.4rem;
+  background: #0d0f12;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #f4f4f5;
+  font-size: 0.9rem;
+}
+
+.iffk-search-box input:focus,
+.iffk-filter-controls select:focus,
+.iffk-price-input:focus {
+  outline: none;
+  border-color: #ffd600;
+}
+
+.iffk-clear-input {
+  position: absolute;
+  right: 0.6rem;
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  display: flex;
+  padding: 0.25rem;
+}
+
+.iffk-filter-controls {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.iffk-filter-controls select,
+.iffk-price-input {
+  padding: 0.62rem 0.8rem;
+  background: #0d0f12;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #f4f4f5;
+  font-size: 0.86rem;
+}
+
+.iffk-price-input {
+  width: 110px;
+}
+
+.iffk-reset-btn {
+  padding: 0.62rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 214, 0, 0.35);
+  background: rgba(255, 214, 0, 0.1);
+  color: #ffd600;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.iffk-grid {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+}
+
+.iffk-card-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(255, 214, 0, 0.14);
+  color: #ffd600;
+  border: 1px solid rgba(255, 214, 0, 0.3);
+}
+
+.iffk-state-box,
+.iffk-empty-state {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  border-radius: 20px;
+  background: rgba(17, 20, 25, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.iffk-empty-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 1.2rem;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 214, 0, 0.12);
+  border: 1px solid rgba(255, 214, 0, 0.28);
+  color: #ffd600;
+}
+
+.iffk-empty-state h2 {
+  font-size: 1.5rem;
+  color: #ffffff;
+  margin-bottom: 0.65rem;
+  background: none;
+  -webkit-text-fill-color: initial;
+  animation: none;
+}
+
+.iffk-empty-state p {
+  max-width: 480px;
+  margin: 0 auto 1.75rem;
+  color: #a1a1aa;
+  font-size: 0.95rem;
+}
+
+.iffk-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.iffk-primary-btn,
+.iffk-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.35rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.iffk-primary-btn {
+  background: linear-gradient(90deg, #ffc400, #ffd700);
+  color: #111;
+  border: none;
+}
+
+.iffk-secondary-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4e4e7;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.iffk-primary-btn:hover,
+.iffk-secondary-btn:hover {
+  transform: translateY(-2px);
+}
+
+.iffk-loader {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255, 214, 0, 0.2);
+  border-top-color: #ffd600;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  animation: iffkSpin 0.8s linear infinite;
+}
+
+@keyframes iffkSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.iffk-error-text {
+  color: #f87171;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .iffk-page {
+    padding: 1rem 1rem 3rem;
+  }
+
+  .iffk-price-input {
+    width: 100%;
+  }
+
+  .iffk-filter-controls {
+    width: 100%;
+  }
+
+  .iffk-filter-controls select {
+    flex: 1;
+  }
+}

@@ -1,30 +1,24 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import logoImg from '../../assets/logo.png';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { gsap } from 'gsap';
-// use your own icon import if react-icons is not available
 import { GoArrowUpRight } from 'react-icons/go';
 import { FaInstagram } from 'react-icons/fa';
 import './CardNav.css';
 
 const CardNav = ({
-  logo,
-  logoAlt = 'Logo',
   items,
   className = '',
   ease = 'power3.out',
   baseColor = '#121212',
   menuColor,
-  buttonBgColor,
-  buttonTextColor,
-  ctaLabel = 'Get Started',
-  ctaHref = '#'
 }) => {
   const [isHamburgerOpen, setIsHamburgerOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const navRef = useRef(null);
   const cardsRef = useRef([]);
   const tlRef = useRef(null);
+  const location = useLocation();
 
   const calculateHeight = () => {
     const navEl = navRef.current;
@@ -120,6 +114,19 @@ const CardNav = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isExpanded]);
 
+  const closeMenu = () => {
+    const tl = tlRef.current;
+    if (!tl || !isExpanded) return;
+    setIsHamburgerOpen(false);
+    tl.eventCallback('onReverseComplete', () => setIsExpanded(false));
+    tl.reverse();
+  };
+
+  useEffect(() => {
+    closeMenu();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
+
   const toggleMenu = () => {
     const tl = tlRef.current;
     if (!tl) return;
@@ -128,9 +135,7 @@ const CardNav = ({
       setIsExpanded(true);
       tl.play(0);
     } else {
-      setIsHamburgerOpen(false);
-      tl.eventCallback('onReverseComplete', () => setIsExpanded(false));
-      tl.reverse();
+      closeMenu();
     }
   };
 
@@ -195,6 +200,7 @@ const CardNav = ({
                       key={`${lnk.label}-${i}`} 
                       className="nav-card-link" 
                       aria-label={lnk.ariaLabel}
+                      onClick={closeMenu}
                       {...linkProps}
                     >
                       <GoArrowUpRight className="nav-card-link-icon" aria-hidden="true" />

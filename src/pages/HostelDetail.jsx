@@ -23,11 +23,8 @@ import {
   IoFlash,
   IoVideocam
 } from 'react-icons/io5';
+import { fetchHostelById, RAW_BASE } from '../utils/hostelService';
 import './HostelDetail.css';
-
-const GITHUB_USER = "Koodaram-Inc";
-const REPO = "koodaram-data";
-const RAW_BASE = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO}/main/hostels`;
 
 const AMENITY_DETAILS = {
   wifi: {
@@ -121,15 +118,31 @@ const getAmenityDetail = (amenityStr) => {
 };
 
 function HostelDetail() {
+  const { id } = useParams();
   const [hostel, setHostel] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(Boolean(id));
+  const [error, setError] = useState(id ? null : "Hostel not specified.");
   const [showQrModal, setShowQrModal] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const { id } = useParams();
 
   useEffect(() => {
-    loadHostelData();
+    if (!id) return;
+    let active = true;
+
+    fetchHostelById(id)
+      .then((data) => {
+        if (!active) return;
+        setHostel(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError("Failed to load hostel details. Please try again later.");
+        setLoading(false);
+        console.error("Error loading hostel:", err);
+      });
+
+    return () => { active = false; };
   }, [id]);
 
   const getMapEmbedUrl = (gmapUrl) => {
@@ -143,28 +156,8 @@ function HostelDetail() {
         return `https://maps.google.com/maps?q=${lat},${lng}&output=embed`;
       }
       return gmapUrl;
-    } catch (e) {
+    } catch {
       return gmapUrl;
-    }
-  };
-
-  const loadHostelData = async () => {
-    if (!id) {
-      setError("Hostel not specified.");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const dataRes = await fetch(`${RAW_BASE}/${id}/data.json`);
-      if (!dataRes.ok) throw new Error('Failed to load hostel');
-      const data = await dataRes.json();
-      setHostel(data);
-      setLoading(false);
-    } catch (err) {
-      setError("Failed to load hostel details. Please try again later.");
-      setLoading(false);
-      console.error("Error loading hostel:", err);
     }
   };
 
@@ -438,14 +431,6 @@ function HostelDetail() {
           ></iframe>
         </div>
       )}
-
-      {/* Footer */}
-      <footer className="hostel-footer">
-        <p>
-          © 2025 Koodaram.{' '}
-          <Link to="/browse" id="backToListingsLink">← Back to Listings</Link>
-        </p>
-      </footer>
 
       {/* Sticky Action Bar */}
       <div className="sticky-actions-container">

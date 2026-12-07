@@ -1,14 +1,10 @@
 import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import Dither from '../component/Dither';
-import CardSwap, { Card } from '../component/CardSwap';
-import { IoSearch, IoFlame, IoLogoGithub, IoPeopleSharp, IoPricetag } from 'react-icons/io5';
+import { useState, useEffect, lazy, Suspense } from 'react';
+import { IoSearch, IoFlame, IoLogoGithub, IoPeopleSharp, IoPricetag, IoFilmOutline, IoArrowForward } from 'react-icons/io5';
+import { fetchAllHostels } from '../utils/hostelService';
 import './Home.css';
-import { Analytics } from "@vercel/analytics/react"
-import GradualBlur from '../component/GradualBlur';
 
-import Browse from './Browse';
-import SwipeMatcher from '../component/SwipeMatcher';
+const SwipeMatcher = lazy(() => import('../component/SwipeMatcher'));
 
 const FONTS = [
   'TacticSans, sans-serif',
@@ -126,14 +122,18 @@ const renderFaqIcon = (type) => {
 
 function Home() {
   const [activeQuestion, setActiveQuestion] = useState(null);
-  const [hostelCount, setHostelCount] = useState(0);
+  const [hostelCount, setHostelCount] = useState(null);
   const [showSwipeMatcher, setShowSwipeMatcher] = useState(false);
   const collegeCount = 10;
 
   useEffect(() => {
-    fetch('https://api.github.com/repos/Koodaram-Inc/koodaram-data/contents/hostels')
-      .then(res => res.json())
-      .then(folders => setHostelCount(folders.length));
+    let active = true;
+    fetchAllHostels()
+      .then(hostels => {
+        if (active) setHostelCount(hostels.length);
+      })
+      .catch(() => {});
+    return () => { active = false; };
   }, []);
 
   const toggleQuestion = (index) => {
@@ -181,20 +181,31 @@ function Home() {
 
   return (
     <>
-      <div className="page-dither" style={{ minHeight: '100vh', width: '100vw', position: 'fixed', top: 0, left: 0, zIndex: 0, filter: 'blur(10px) saturate(1.2)' }}>
-        <Dither />
-      </div>
       <div style={{ position: 'relative', zIndex: 10 }}>
         <div className="hero">
           <h1>Kerala's <ShiftingFont /> Open Hostel Finder</h1>
           <p>A completely free and open-source platform for finding and verifying hostels near your campus. No accounts, no paywalls, no corporate control.</p>
-          <div className="hero-counts" style={{margin: '1.2rem auto 0', display: 'flex', justifyContent: 'center', gap: '1rem'}}>
-            <span className="hero-pill">{hostelCount} hostels listed</span>
+          <div className="hero-counts">
+            <span className="hero-pill">
+              {hostelCount !== null ? `${hostelCount} hostels listed` : '80+ hostels listed'}
+            </span>
             <span className="hero-pill">{collegeCount} colleges covered</span>
           </div>
-          <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap', position: 'relative', zIndex: 10 }}>
+          <div className="hero-cta-group">
             <Link to="/browse" className="cta-button" style={{ marginTop: 0 }}><IoSearch size={18} /> Find Your Hostel</Link>
             <button className="cta-button secondary-cta" style={{ marginTop: 0 }} onClick={() => setShowSwipeMatcher(true)}><IoFlame size={18} /> Hostel Match</button>
+          </div>
+          <div className="hero-iffk-row">
+            <Link to="/iffk" className="iffk-hero-btn">
+              <span className="iffk-hero-btn-left">
+                <IoFilmOutline size={22} className="iffk-hero-icon" />
+                <span className="iffk-hero-label">Accomodations for IFFK</span>
+              </span>
+              <span className="iffk-hero-btn-right">
+                <span className="iffk-budget-tag">Budget</span>
+                <IoArrowForward size={18} className="iffk-hero-arrow" />
+              </span>
+            </Link>
           </div>
         </div>
 
@@ -447,26 +458,12 @@ function Home() {
             </div>
           </div>
         </section>
-
-        <section className="info-section" style={{
-          marginTop: '4rem',
-          padding: '3rem 1rem',
-          textAlign: 'center',
-          color: '#888',
-          backdropFilter: 'blur(10px) saturate(1.2)'
-        }}>
-          <h2 style={{ fontFamily: 'Thomeo, sans-serif', fontSize: '4rem', margin: 0, color: '#fff' }}>KOODARAM</h2>
-          <div style={{ margin: '1.5rem 0', color: '#ffd600' }}>
-            <Link to="/" style={{color: '#ffd600'}}>Home</Link> | <Link to="/about" style={{color: '#ffd600'}}>About Us</Link> | <Link to="/browse" style={{color: '#ffd600'}}>Browse Hostels</Link> | <Link to="/list-hostel" style={{color: '#ffd600'}}>List Hostel</Link> | <Link to="/datasheet" style={{color: '#ffd600'}}>Datasheet</Link> | <Link to="/credits" style={{color: '#ffd600'}}>Credits</Link> | <Link to="/terms" style={{color: '#ffd600'}}>Terms</Link> | <Link to="/privacy" style={{color: '#ffd600'}}>Privacy</Link>
-          </div>
-          <div style={{ fontSize: '1rem', color: '#fff', marginBottom: '0.5rem' }}>Open Source Initiative</div>
-          <div style={{ fontSize: '1rem', color: '#fff' }}>© 2026 Koodaram</div>
-          <div style={{ fontSize: '1rem', color: '#fff', marginTop: '1.5rem' }}>
-            Made with <span style={{color: 'red', fontSize: '1.2em', verticalAlign: 'middle'}}>♥</span> by <a href="https://github.com/rohankishore" target="_blank" rel="noopener noreferrer" style={{color: '#ffd600', textDecoration: 'underline'}}>Rohan Kishore</a>
-          </div>
-        </section>
       </div>
-      {showSwipeMatcher && <SwipeMatcher onClose={() => setShowSwipeMatcher(false)} />}
+      {showSwipeMatcher && (
+        <Suspense fallback={null}>
+          <SwipeMatcher onClose={() => setShowSwipeMatcher(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

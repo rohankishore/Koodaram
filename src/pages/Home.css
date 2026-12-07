@@ -67,7 +67,7 @@
 
 .hero {
     position: relative;
-    padding: 8rem 2rem 6rem;
+    padding: 3.5rem 2rem 4.5rem;
     text-align: center;
     z-index: 10;
 }
@@ -121,6 +121,100 @@
   width: 1.6em;
   text-align: center;
   white-space: nowrap;
+}
+
+.hero-counts {
+  margin: 1.25rem auto 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.hero-cta-group {
+  margin-top: 1.65rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 10;
+}
+
+.hero-iffk-row {
+  margin-top: 1.15rem;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+}
+
+.iffk-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-width: min(410px, 100%);
+  padding: 1.05rem 1.45rem;
+  border-radius: 14px;
+  text-decoration: none;
+  background: linear-gradient(135deg, rgba(255, 214, 0, 0.16) 0%, rgba(25, 25, 32, 0.92) 55%, rgba(255, 191, 0, 0.12) 100%);
+  border: 1.5px solid rgba(255, 214, 0, 0.55);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 24px rgba(255, 214, 0, 0.14);
+  backdrop-filter: blur(10px);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+.iffk-hero-btn:hover {
+  transform: translateY(-3px);
+  border-color: #ffd600;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 32px rgba(255, 214, 0, 0.28);
+}
+
+.iffk-hero-btn-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.iffk-hero-icon {
+  color: #ffd600;
+  flex-shrink: 0;
+}
+
+.iffk-hero-label {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.iffk-hero-btn-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.iffk-budget-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.24rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(74, 222, 128, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.iffk-hero-arrow {
+  color: #ffd600;
+  transition: transform 0.2s ease;
+}
+
+.iffk-hero-btn:hover .iffk-hero-arrow {
+  transform: translateX(3px);
 }
 
 .hero-pill {

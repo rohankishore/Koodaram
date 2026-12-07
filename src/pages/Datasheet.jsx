@@ -1,12 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import Dither from "../component/Dither";
+import { fetchAllHostels } from "../utils/hostelService";
 import "./Datasheet.css";
-
-const GITHUB_USER = "Koodaram-Inc";
-const REPO = "koodaram-data";
-const API_BASE = `https://api.github.com/repos/${GITHUB_USER}/${REPO}/contents/hostels`;
-const RAW_BASE = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO}/main/hostels`;
 
 const Datasheet = () => {
   const [hostels, setHostels] = useState([]);
@@ -15,39 +10,20 @@ const Datasheet = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    const fetchAllHostels = async () => {
-      try {
-        const res = await fetch(API_BASE);
-        if (!res.ok) throw new Error("Failed to fetch hostels list");
-        const folders = await res.json();
-
-        const hostelPromises = folders.map(folder => {
-          const jsonURL = `${RAW_BASE}/${folder.name}/data.json`;
-          return fetch(jsonURL)
-            .then(res => {
-              if (!res.ok) return null;
-              return res.json();
-            })
-            .then(data => {
-              if (!data) return null;
-              data.id = folder.name;
-              data.folderName = folder.name;
-              return data;
-            })
-            .catch(() => null);
-        });
-
-        const hostelsData = (await Promise.all(hostelPromises)).filter(Boolean);
+    let active = true;
+    fetchAllHostels()
+      .then((hostelsData) => {
+        if (!active) return;
         setHostels(hostelsData);
-      } catch (err) {
-        console.error(err);
-        setError(err.message);
-      } finally {
         setLoading(false);
-      }
-    };
-
-    fetchAllHostels();
+      })
+      .catch((err) => {
+        console.error(err);
+        if (!active) return;
+        setError(err.message);
+        setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   // Compute stats
@@ -114,12 +90,7 @@ const Datasheet = () => {
   );
 
   return (
-    <>
-      <div className="page-dither" style={{ minHeight: '100vh', width: '100vw', position: 'fixed', top: 0, left: 0, zIndex: 0, filter: 'blur(10px) saturate(1.2)' }}>
-        <Dither />
-      </div>
-
-      <div style={{ position: 'relative', zIndex: 10, padding: '2rem 1rem' }}>
+    <div style={{ position: 'relative', zIndex: 10, padding: '2rem 1rem' }}>
         <div className="datasheet-container">
           <div className="datasheet-header-row">
             <Link to="/" className="datasheet-back-btn">← Back to Home</Link>
@@ -217,27 +188,7 @@ const Datasheet = () => {
             </>
           )}
         </div>
-
-        {/* Global Styled Footer */}
-        <section className="info-section" style={{
-          marginTop: '4rem',
-          padding: '3rem 1rem',
-          textAlign: 'center',
-          color: '#888',
-          backdropFilter: 'blur(10px) saturate(1.2)'
-        }}>
-          <h2 style={{ fontFamily: 'Thomeo, sans-serif', fontSize: '4rem', margin: 0, color: '#fff' }}>KOODARAM</h2>
-          <div style={{ margin: '1.5rem 0', color: '#ffd600' }}>
-            <Link to="/" style={{color: '#ffd600'}}>Home</Link> | <Link to="/about" style={{color: '#ffd600'}}>About Us</Link> | <Link to="/browse" style={{color: '#ffd600'}}>Browse Hostels</Link> | <Link to="/list-hostel" style={{color: '#ffd600'}}>List Hostel</Link> | <Link to="/datasheet" style={{color: '#ffd600'}}>Datasheet</Link> | <Link to="/credits" style={{color: '#ffd600'}}>Credits</Link> | <Link to="/terms" style={{color: '#ffd600'}}>Terms</Link> | <Link to="/privacy" style={{color: '#ffd600'}}>Privacy</Link>
-          </div>
-          <div style={{ fontSize: '1rem', color: '#fff', marginBottom: '0.5rem' }}>Open Source Initiative</div>
-          <div style={{ fontSize: '1rem', color: '#fff' }}>© 2026 Koodaram</div>
-          <div style={{ fontSize: '1rem', color: '#fff', marginTop: '1.5rem' }}>
-            Made with <span style={{color: 'red', fontSize: '1.2em', verticalAlign: 'middle'}}>♥</span> by <a href="https://github.com/rohankishore" target="_blank" rel="noopener noreferrer" style={{color: '#ffd600', textDecoration: 'underline'}}>Rohan Kishore</a>
-          </div>
-        </section>
       </div>
-    </>
   );
 };
 

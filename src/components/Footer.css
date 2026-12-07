@@ -1,19 +1,73 @@
-footer {
-    text-align: center;
-    margin-top: 6rem;
-    font-size: 1rem;
-    color: #888;
-    padding: 3rem 1rem;
-    background-color: var(--card-bg-color);
+.site-footer {
+  position: relative;
+  z-index: 10;
+  margin-top: auto;
+  padding: 3rem 1.25rem 2.5rem;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(11, 13, 17, 0.85);
+  backdrop-filter: blur(10px);
 }
 
-footer a {
-    color: var(--secondary-gold);
-    text-decoration: none;
-    transition: color 0.2s ease;
+.site-footer-inner {
+  max-width: 900px;
+  margin: 0 auto;
 }
 
-footer a:hover {
-    text-decoration: none;
-    color: var(--primary-gold);
+.site-footer-brand {
+  font-family: 'Thomeo', sans-serif;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  margin: 0 0 1.15rem;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  background: none;
+  -webkit-text-fill-color: initial;
+  animation: none;
+}
+
+.site-footer-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1.35rem;
+}
+
+.site-footer-links a {
+  color: #ffd600;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.site-footer-links a:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+.site-footer-meta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  color: #a1a1aa;
+  margin-bottom: 0.75rem;
+}
+
+.site-footer-credit {
+  font-size: 0.88rem;
+  color: #d4d4d8;
+}
+
+.site-footer-heart {
+  color: #ef4444;
+  font-size: 1.05em;
+  vertical-align: middle;
+}
+
+.site-footer-credit a {
+  color: #ffd600;
+  text-decoration: underline;
 }

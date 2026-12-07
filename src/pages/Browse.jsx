@@ -1,6 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-
-import { Link, useSearchParams, useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { HiAdjustmentsHorizontal } from 'react-icons/hi2';
 import { 
   IoClose, 
@@ -18,6 +17,7 @@ import {
   IoArrowForward
 } from 'react-icons/io5';
 import SpotlightCard from '../component/SpotlightCard';
+import { fetchAllHostels, getHostelImageUrl } from '../utils/hostelService';
 import './Browse.css';
 
 const COLLEGE_SLUGS = {
@@ -90,10 +90,8 @@ function matchesCollegeFilter(hostelCollege, collegeFilter) {
   return aliases.some(alias => hostelValue.includes(alias) || alias.includes(hostelValue));
 }
 
-const GITHUB_USER = "Koodaram-Inc";
-const REPO = "koodaram-data";
-const API_BASE = `https://api.github.com/repos/${GITHUB_USER}/${REPO}/contents/hostels`;
-const RAW_BASE = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO}/main/hostels`;
+const FALLBACK_IMAGE =
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0%25" stop-color="%231a1d24"/%3E%3Cstop offset="100%25" stop-color="%23111318"/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill="url(%23g)" width="400" height="300"/%3E%3Ctext fill="%23777" font-family="sans-serif" x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-size="16"%3ENo Photo Available%3C/text%3E%3C/svg%3E';
 
 
 const getAmenityIcon = (amenity) => {
@@ -132,7 +130,6 @@ const renderAmenityTags = (amenities) => {
 };
 
 function Browse() {
-  const [searchParams, setSearchParams] = useSearchParams();
   const { slug } = useParams();
   const navigate = useNavigate();
   const hostelGridRef = useRef(null);
@@ -171,86 +168,50 @@ function Browse() {
   });
 
   useEffect(() => {
-    loadHostels();
+    let active = true;
+    fetchAllHostels()
+      .then((hostelsData) => {
+        if (!active) return;
+        setHostels(hostelsData);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error('Error loading hostels:', error);
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
-
-  const loadHostels = async () => {
-    try {
-      const res = await fetch(API_BASE);
-      const folders = await res.json();
-
-      const hostelPromises = folders.map(folder => {
-        const jsonURL = `${RAW_BASE}/${folder.name}/data.json`;
-        return fetch(jsonURL)
-          .then(res => res.json())
-          .then(data => {
-            data.id = folder.name;
-            data.folderName = folder.name;
-            return data;
-          })
-          .catch(() => null);
-      });
-
-      const hostelsData = (await Promise.all(hostelPromises)).filter(Boolean);
-
-      await Promise.all(
-        hostelsData.map(async (hostel) => {
-          if (!hostel.images || hostel.images.length === 0) {
-            hostel._hasRealImages = false;
-            return;
-          }
-          try {
-            const r = await fetch(`${RAW_BASE}/${hostel.folderName}/${hostel.images[0]}`, { method: 'HEAD' });
-            hostel._hasRealImages = r.ok;
-          } catch {
-            hostel._hasRealImages = false;
-          }
-        })
-      );
-
-      hostelsData.sort((a, b) => {
-        if (a._hasRealImages && !b._hasRealImages) return -1;
-        if (!a._hasRealImages && b._hasRealImages) return 1;
-        return 0;
-      });
-
-      setHostels(hostelsData);
-      setLoading(false);
-
-    } catch (error) {
-      console.error("Error loading hostels:", error);
-      setLoading(false);
-    }
-  };
-
 
   // Update URL on any filter change
   const handleFilterChange = (key, value) => {
     setFilters(prev => {
       const updated = { ...prev, [key]: value };
-      // Only update URL if not initial mount
-      const slug = filtersToSlug(updated);
-      navigate(`/browse/${slug}`);
-      setTimeout(() => {
-        hostelGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 50);
+      const nextSlug = filtersToSlug(updated);
+      navigate(nextSlug ? `/browse/${nextSlug}` : '/browse', { replace: true });
       return updated;
     });
   };
 
+  const resetAllFilters = () => {
+    setFilters({
+      location: '',
+      college: '',
+      gender: '',
+      price: '',
+      rating: '0-5',
+      curfew: '',
+      bathroom: ''
+    });
+    setSelectedAmenities([]);
+    setSearchQuery('');
+    navigate('/browse', { replace: true });
+  };
+
   const applyFilters = () => {
-    const params = {};
-
-    if (filters.location) params.location = filters.location;
-    if (filters.college) params.college = filters.college;
-    if (filters.gender) params.gender = filters.gender;
-    if (filters.price) params.price = filters.price;
-    params.rating = filters.rating;
-    if (filters.curfew) params.curfew = filters.curfew;
-    if (filters.bathroom) params.bathroom = filters.bathroom;
-
-    setSearchParams(params);
     setShowFilters(false);
+    hostelGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   // College change just calls handleFilterChange
@@ -344,23 +305,10 @@ function Browse() {
     if (!rating || rating === 0) return 'rating-border-yellow';
     if (rating > 4) return 'rating-border-green';
     if (rating >= 3) return 'rating-border-yellow';
-    if (rating >= 2) return 'rating-border-red';
     return 'rating-border-red';
   };
 
-  const renderStars = (rating) => {
-    const full = "★";
-    const empty = "☆";
-    const value = Math.round(rating);
-
-    return (
-      <div className="rating-stars" title={`${rating}/5`}>
-        {full.repeat(value)}{empty.repeat(5 - value)}
-      </div>
-    );
-  };
-
-  const filteredHostels = hostels.filter(hostel => {
+  const filteredHostels = useMemo(() => hostels.filter(hostel => {
 
     const matchesLocation =
       !filters.location ||
@@ -408,12 +356,7 @@ function Browse() {
       matchesBathroom &&
       matchesAmenities
     );
-
-  }).sort((a, b) => {
-    if (a._hasRealImages && !b._hasRealImages) return -1;
-    if (!a._hasRealImages && b._hasRealImages) return 1;
-    return 0;
-  });
+  }), [hostels, filters, selectedAmenities]);
 
   return (
     <div style={{ position: 'relative', minHeight: '100vh' }}>
@@ -557,12 +500,31 @@ function Browse() {
             </select>
           </div>
 
-          <button
-            className="cta-button"
-            onClick={applyFilters}
-          >
-            Apply Filters
-          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '1rem' }}>
+            <button
+              className="cta-button"
+              style={{ marginTop: 0, width: '100%' }}
+              onClick={applyFilters}
+            >
+              Apply Filters
+            </button>
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              style={{
+                width: '100%',
+                padding: '0.6rem 1rem',
+                borderRadius: '10px',
+                border: '1px solid rgba(255,255,255,0.12)',
+                background: 'rgba(255,255,255,0.04)',
+                color: '#d4d4d8',
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              Reset Filters
+            </button>
+          </div>
 
         </aside>
 
@@ -598,7 +560,7 @@ function Browse() {
                     className="search-dropdown-item"
                     onClick={() => {
                       if (result.action === 'navigate') {
-                        window.open(`/hostel/${result.value}`, '_blank');
+                        navigate(`/hostel/${result.value}`);
                       } else if (result.action === 'filter_location') {
                         handleFilterChange('location', result.value);
                       } else if (result.action === 'filter_amenity') {
@@ -669,7 +631,15 @@ function Browse() {
             ) : filteredHostels.length === 0 ? (
 
               <div className="no-results">
-                No hostels found matching your criteria
+                <p style={{ marginBottom: '1rem' }}>No hostels found matching your criteria</p>
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="cta-button"
+                  style={{ marginTop: 0, padding: '0.7rem 1.4rem', fontSize: '0.95rem' }}
+                >
+                  Reset Filters
+                </button>
               </div>
 
             ) : (
@@ -695,12 +665,14 @@ function Browse() {
                       {(hostel.images || ["1.jpg"]).slice(0, 1).map((imageName, idx) => (
                         <img
                           key={idx}
-                          src={`${RAW_BASE}/${hostel.folderName}/${imageName}`}
+                          src={getHostelImageUrl(hostel.folderName, imageName)}
                           alt={`${hostel.name} - Image ${idx + 1}`}
                           className="card-image"
+                          loading="lazy"
+                          decoding="async"
                           onError={(e) => {
-                            e.target.src =
-                              'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23333" width="400" height="300"/%3E%3Ctext fill="%23999" x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-size="20"%3ENo Image%3C/text%3E%3C/svg%3E';
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = FALLBACK_IMAGE;
                           }}
                         />
                       ))}
@@ -760,25 +732,6 @@ function Browse() {
             )}
 
           </section>
-
-          <footer className="browse-footer">
-
-            <Link
-              to="/"
-              style={{
-                color: 'var(--primary-gold)',
-                textDecoration: 'none',
-                fontWeight: '600'
-              }}
-            >
-              ← Back to Home
-            </Link>
-
-            <br /><br />
-
-            © 2025 Koodaram
-
-          </footer>
 
         </main>
 
