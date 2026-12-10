@@ -134,5 +134,11 @@ export async function fetchHostelById(id) {
 export function isIffkHostel(hostel) {
   if (!hostel) return false;
   const college = (hostel.college || '').trim().toLowerCase();
-  return college === 'iffk' || college.includes('iffk');
+  const folder = (hostel.folderName || '').trim().toLowerCase();
+  return (
+    college === 'iffk' ||
+    college.includes('iffk') ||
+    college.includes('international film festival') ||
+    folder.endsWith('iffk')
+  );
 }
