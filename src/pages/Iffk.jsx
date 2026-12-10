@@ -23,6 +23,7 @@ import {
   getHostelImageUrl,
   isIffkHostel,
 } from '../utils/hostelService';
+import './Browse.css';
 import './Iffk.css';
 
 const FALLBACK_IMAGE =
@@ -119,26 +120,13 @@ function Iffk() {
           <Link to="/" className="iffk-back-link">
             <IoArrowBack size={16} /> Back to Home
           </Link>
-          <span className="iffk-budget-pill">Budget Friendly • Zero Brokerage</span>
         </div>
 
         <header className="iffk-hero">
-          <div className="iffk-badge">
-            <IoFilmOutline size={16} />
-            <span>IFFK • THIRUVANANTHAPURAM</span>
-          </div>
           <h1>Accomodations for IFFK</h1>
           <p>
-            Verified, budget-friendly hostels and stays curated for International Film Festival of Kerala delegates and visitors. Contact owners directly with zero middlemen.
+            Budget-friendly hostels and stays for International Film Festival of Kerala delegates and visitors. Contact owners directly with zero middlemen.
           </p>
-          {!loading && (
-            <div className="iffk-stats-row">
-              <span className="iffk-stat-chip">
-                {iffkHostels.length} {iffkHostels.length === 1 ? 'stay' : 'stays'} listed
-              </span>
-              <span className="iffk-stat-chip">Tag: iffk</span>
-            </div>
-          )}
         </header>
 
         <div className="iffk-toolbar">
@@ -244,7 +232,7 @@ function Iffk() {
             </div>
           </div>
         ) : (
-          <section className="iffk-grid">
+          <section className="hostel-grid">
             {filteredHostels.map((hostel) => {
               const gender = hostel.gender?.toLowerCase() || 'unisex';
               const rating = parseFloat(hostel.rating) || 0;
@@ -291,7 +279,6 @@ function Iffk() {
                           ? 'MALE ONLY'
                           : 'UNISEX'}
                       </span>
-                      <span className="iffk-card-tag">IFFK • Budget</span>
                     </div>
 
                     <div className="card-location">
@@ -333,7 +320,7 @@ function Iffk() {
                       <div className="card-price-container">
                         <p className="card-price-val">
                           {hostel.price ? `₹${hostel.price}` : 'Price N/A'}
-                          {hostel.price && <span>/month</span>}
+                          {hostel.price && !hostel.price.includes('/') && <span>/month</span>}
                         </p>
                         {hostel.advance && (
                           <p className="card-price-advance">Advance: ₹{hostel.advance}</p>
